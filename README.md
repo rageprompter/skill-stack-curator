@@ -22,7 +22,7 @@ Each review moves through five steps, and stops early when a skill clearly doesn
 ```mermaid
 flowchart TD
     A[Read] --> B{Screen}
-    B -- fails entry requirements --> X[Stop and report]
+    B -- fails --> X[Stop]
     B -- passes --> C[Score]
     C --> D[Compare]
     D --> E[Ask]
@@ -165,15 +165,15 @@ A skill starts as Not checked, and moves only when a review or your approval mov
 
 ```mermaid
 stateDiagram-v2
-    direction LR
+    direction TB
     NC: Not checked
     [*] --> NC
-    NC --> Rejected: fails a requirement
-    NC --> Duplicate: job already covered
-    NC --> Reserve: passes review
-    Reserve --> Supporting: installed with approval
-    Reserve --> Replacement: wins head-to-head
-    Replacement --> Primary: you approve
+    NC --> Rejected: fails
+    NC --> Duplicate: covered
+    NC --> Reserve: passes
+    Reserve --> Supporting: installed
+    Reserve --> Replacement: wins test
+    Replacement --> Primary: approved
 ```
 
 | Status | Meaning |

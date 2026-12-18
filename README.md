@@ -20,7 +20,7 @@ Skills are easy to add and hard to keep track of. Over time you can end up with:
 Each review moves through five steps, and stops early when a skill clearly doesn't fit.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Read] --> B{Screen}
     B -- fails entry requirements --> X[Stop and report]
     B -- passes --> C[Score]

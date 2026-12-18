@@ -1,6 +1,6 @@
 # Skill Stack Curator
 
-A Claude Code skill that helps you decide which agent skills are worth installing. It reads the files, scores them against a rubric, checks for overlap, and asks before changing anything.
+An agent skill that helps you decide which skills are worth installing. It reads the files, scores them against a rubric, checks for overlap, and asks before changing anything.
 
 > **Scores are estimates from reading files, not results from using the skill.**
 
@@ -25,9 +25,15 @@ Decisions go into a Markdown registry that you own.
 
 ## Install
 
-You need [Claude Code](https://claude.com/claude-code) and Git.
+> **Tested so far only in Claude Code.** The other agents below follow the same open skill format, but this skill hasn't been run in them yet.
 
-**macOS, Linux, or Git Bash**
+**With the skills CLI** (not tested yet; the CLI collects anonymous usage data unless you set `DO_NOT_TRACK=1`)
+
+```bash
+npx skills add rageprompter/skill-stack-curator
+```
+
+**By hand:** copy `skills/skill-curator/` into your agent's skills folder from the table below. For Claude Code on macOS, Linux, or Git Bash:
 
 ```bash
 git clone https://github.com/rageprompter/skill-stack-curator.git
@@ -35,7 +41,7 @@ mkdir -p ~/.claude/skills
 cp -r skill-stack-curator/skills/skill-curator ~/.claude/skills/
 ```
 
-**Windows PowerShell**
+For Claude Code in Windows PowerShell:
 
 ```powershell
 git clone https://github.com/rageprompter/skill-stack-curator.git
@@ -43,19 +49,42 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse skill-stack-curator\skills\skill-curator "$HOME\.claude\skills\"
 ```
 
-If you already have a skill folder named `skill-curator`, move it first. Then start a new Claude Code session.
+If you already have a skill folder named `skill-curator`, move it first. Then start a new session.
 
-Optional: add the [CLAUDE.md snippet](examples/claude-md-snippet.md) to tell Claude when to use your curated skills.
+### Agents
+
+Each row comes from one or two official pages, checked on 2026-12-18. "Not verified" means those pages didn't say. The skill reads the matching file at the start of a session.
+
+| Agent | Skills folder | Rules file | Check installed skills | Runs | Can check the user's computer | Official source |
+|---|---|---|---|---|---|---|
+| [Claude Code](skills/skill-curator/references/agents/claude-code.md) | `~/.claude/skills/`, project `.claude/skills/` | `CLAUDE.md` (`~/.claude/CLAUDE.md`, project `CLAUDE.md`) | `claude plugin list`, then list the skills folders | Local | Yes | [docs](https://code.claude.com/docs/en/skills) |
+| [Codex](skills/skill-curator/references/agents/codex.md) | `~/.agents/skills/`, repo `.agents/skills/` | `AGENTS.md` (`~/.codex/AGENTS.md`, repo `AGENTS.md`) | `/skills` in the CLI | Local | Yes | [docs](https://developers.openai.com/codex/skills) |
+| [Copilot](skills/skill-curator/references/agents/copilot.md) | `~/.copilot/skills/`, repo `.github/skills/` | Not verified | Not verified | Local (CLI, VS Code) and cloud (cloud agent) | Yes for local use, no for the cloud agent | [docs](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| [Cursor](skills/skill-curator/references/agents/cursor.md) | Project `.cursor/skills/`; user-level path not verified | Not verified | Type `/` in Agent chat | Local | Yes | [docs](https://cursor.com/docs/skills) |
+| [Gemini CLI](skills/skill-curator/references/agents/gemini-cli.md) | `~/.gemini/skills/`, project `.gemini/skills/` (experimental, must be enabled) | `GEMINI.md` (`~/.gemini/GEMINI.md`, project `GEMINI.md`) | `/skills` or `gemini skills list` | Local | Yes | [docs](https://geminicli.com/docs/cli/skills/) |
+| [Grok Bot](skills/skill-curator/references/agents/grok-bot.md) | Managed in the Grok Bot app, no local folder | Not verified | Type `/` in a Bot conversation | Cloud | No | [docs](https://docs.x.ai/grok-bot/skills-routines-and-automations) |
+| [Grok Build](skills/skill-curator/references/agents/grok-build.md) | `~/.grok/skills/`, project `.grok/skills/` | `AGENTS.md`, project `.grok/rules/*.md` | Not verified | Local | Yes | [docs](https://docs.x.ai/build/features/skills-plugins-marketplaces) |
+| [Hermes Agent](skills/skill-curator/references/agents/hermes-agent.md) | `~/.hermes/skills/` | Project `AGENTS.md` | `/skills` or `hermes skills` (exact listing syntax not verified) | Local | Yes | [docs](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) |
+| [Muse](skills/skill-curator/references/agents/muse.md) | Not verified | Not verified | Not verified | Cloud (app); command-line use not verified | Not verified | Not verified |
+| [OpenCode](skills/skill-curator/references/agents/opencode.md) | `~/.config/opencode/skills/`, project `.opencode/skills/` | Not verified | Not verified | Local | Yes | [docs](https://opencode.ai/docs/skills) |
+| [Windsurf](skills/skill-curator/references/agents/windsurf.md) | `~/.codeium/windsurf/skills/`, workspace `.windsurf/skills/` | `.windsurf/rules/*.md`, `.windsurf/global_rules.md` | Not verified | Local | Yes | [docs](https://docs.windsurf.com/windsurf/cascade/skills) |
+
+### Without a skills folder
+
+- [Chat-only prompt](prompts/chat-only.md): for chat assistants that can't run commands. It reviews only.
+- [Bot prompt](prompts/bot.md): for a bot on a server or in a chat app. It reviews, compares, and keeps a registry per user.
+
+Optional: add the [rules file snippet](examples/claude-md-snippet.md), written for Claude Code's `CLAUDE.md`, to tell the agent when to use your curated skills.
 
 ### First use
 
 If you don't have a registry yet, the skill will:
 
 1. check which skills you already have installed
-2. ask about your goals, tools, and how you pay (subscription, pay-per-token API, or a local model)
+2. ask about your goals, tools, how you pay (subscription, pay-per-token API, or a local model), and where to keep the registry
 3. with your permission, check your OS, GPU, RAM, and installed tools using read-only commands, recording only what matters for skills, with no serial numbers, usernames, or personal paths
 4. draft categories and entries for you to correct
-5. create `~/.claude/skill-registry.md` from the [template](skills/skill-curator/registry-template.md) once you approve
+5. create the registry from the [template](skills/skill-curator/registry-template.md) once you approve, at the location you choose. The default is `skill-registry.md` next to your agent's skills folder
 
 Your registry is built from your own needs. Nothing is preloaded from my stack.
 
@@ -134,8 +163,9 @@ These figures are rough estimates from file sizes, at about 4 characters per tok
 | What | When it loads | Approximate tokens |
 |---|---|---|
 | Skill description | Every session | 70 |
-| Core `SKILL.md` | When the skill is used | 1,400 |
-| One reference file | Only when its step comes up | 100-600 |
+| Core `SKILL.md` | When the skill is used | 1,500 |
+| Your agent's file | Once per session | 100-150 |
+| One other reference file | Only when its step comes up | 100-700 |
 
 The cost of a review depends mostly on the repo being read. To keep it down, the skill:
 
@@ -152,7 +182,7 @@ The cost of a review depends mostly on the repo being read. To keep it down, the
 - **Large packages are sampled.** The report should list what was skipped.
 - **Approval is an instruction, not a technical lock.** Keep Claude Code's permission prompts on.
 - **The skill hasn't been benchmarked.** There is no measured evidence yet that it leads to better choices.
-- **It's written for Claude Code.** Other agents haven't been tested.
+- **Tested only in Claude Code.** The agent table and the two prompts haven't been tried in other agents or apps.
 
 ## Contributing
 

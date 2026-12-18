@@ -77,6 +77,12 @@ Scores are left out for now. See the [README](../README.md#statuses) for what ea
 | [graphify](https://github.com/Graphify-Labs/graphify) | Mapping code and how files relate | Supporting |
 | [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Purpose not checked | Reserve, Not checked |
 
+## Token savings
+
+| Skill | Purpose | Status |
+|---|---|---|
+| [rtk](https://github.com/rtk-ai/rtk) | Compressing command output before the agent reads it | Primary, Not checked |
+
 ## Skill management
 
 | Skill | Purpose | Status |

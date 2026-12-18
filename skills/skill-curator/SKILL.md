@@ -29,6 +29,8 @@ The registry lives at `~/.claude/skill-registry.md` unless the user chose anothe
 
 ## Review
 
+Check the registry before touching the target repo. If it doesn't exist, open `references/first-use.md` and follow it first, without cloning, listing, or reading any repo.
+
 **Stage 1: screen**
 1. If the registry already lists the repo with a commit, run `git ls-remote <repo> HEAD`. If the commit is unchanged, reuse the recorded result and say so.
 2. Clone with `--depth 1` into a new, empty temporary folder. List the files with their sizes before reading anything.

@@ -1,5 +1,7 @@
 # Skill Stack Curator
 
+**Review agent skills before you install them: read, score, compare, then ask.**
+
 An agent skill that helps you decide which skills are worth installing. It reads the files, scores them against a rubric, checks for overlap, and asks before changing anything.
 
 > **Scores are estimates from reading files, not results from using the skill.**
@@ -15,13 +17,42 @@ Skills are easy to add and hard to keep track of. Over time you can end up with:
 
 ## How it works
 
-1. **Screen:** clones the repo to a temporary folder and reads only the README and skill descriptions. If the skill fails a requirement or clearly duplicates one you have, it stops there.
-2. **Read:** reviews the rest without running any code, through a lighter-model subagent when one is available. Large files are searched rather than read whole.
-3. **Score:** rates four pillars, with evidence from named files, and flags skills that need a third-party account or paid API
-4. **Compare:** looks for overlap with what you already have
-5. **Ask:** recommends a status and waits for your decision
+Each review moves through five steps, and stops early when a skill clearly doesn't fit.
+
+```mermaid
+flowchart LR
+    A[Read] --> B{Screen}
+    B -- fails entry requirements --> X[Stop and report]
+    B -- passes --> C[Score]
+    C --> D[Compare]
+    D --> E[Ask]
+```
+
+1. **Read:** clones the repo to a temporary folder and reads only the README and skill descriptions, without running any code.
+2. **Screen:** checks the entry requirements. If the skill fails one or clearly duplicates one you have, it stops and reports why.
+3. **Score:** reads the rest, through a lighter-model subagent when one is available, and rates four pillars with evidence from named files. Large files are searched rather than read whole.
+4. **Compare:** looks for overlap with what you already have, and flags any third-party account or paid API it needs.
+5. **Ask:** recommends a status and waits for your decision.
 
 Decisions go into a Markdown registry that you own.
+
+## Where it works
+
+The same rubric runs in three kinds of setups, and each one can do a different amount.
+
+```mermaid
+flowchart TD
+    R[Skill curator rubric] --> L[Local agents]
+    R --> C[Chat apps]
+    R --> S[Server bots]
+    L --> L1[Check your system and install after your approval]
+    C --> C1[Review only]
+    S --> S1[Review and keep a registry per user]
+```
+
+- **Local agents** run on your computer, so they can check your system and install a skill once you approve. See [Install](#install).
+- **Chat apps** can't run commands, so they only review. See the [chat-only prompt](prompts/chat-only.md).
+- **Server bots** review and compare, and keep a separate registry for each user. See the [bot prompt](prompts/bot.md).
 
 ## Install
 
@@ -106,6 +137,17 @@ The skill replies in your language. Registry entries use the language you choose
 
 ## Rubric
 
+Every review scores four pillars, weighted out of 100 points.
+
+```mermaid
+pie showData
+    title Rubric weights (points)
+    "Specificity" : 30
+    "Verification" : 25
+    "Triggering & token cost" : 25
+    "Safety & maintenance" : 20
+```
+
 | Pillar | Points | Looks for |
 |---|---|---|
 | Specificity | 30 | Concrete commands, pitfalls, and edge cases |
@@ -118,6 +160,21 @@ The skill replies in your language. Registry entries use the language you choose
 These are suggestions. You make the final call.
 
 ## Statuses
+
+A skill starts as Not checked, and moves only when a review or your approval moves it.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    NC: Not checked
+    [*] --> NC
+    NC --> Rejected: fails a requirement
+    NC --> Duplicate: job already covered
+    NC --> Reserve: passes review
+    Reserve --> Supporting: installed with approval
+    Reserve --> Replacement: wins head-to-head
+    Replacement --> Primary: you approve
+```
 
 | Status | Meaning |
 |---|---|
